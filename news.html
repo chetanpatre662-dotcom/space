@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer - Latest Space News</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #020208;
+            background-image: 
+                radial-gradient(circle at 85% 15%, rgba(63, 81, 181, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(103, 58, 183, 0.12) 0%, transparent 45%),
+                radial-gradient(rgba(255,255,255,0.15) 1px, transparent 20px);
+            background-size: 100% 100%, 100% 100%, 300px 300px;
+            background-position: 0 0, 0 0, 50px 50px;
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Space Elements */
+        .ambient-sat {
+            position: absolute;
+            right: 2%;
+            top: 80px;
+            width: 180px;
+            opacity: 0.35;
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+
+        /* Navigation Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo i { color: #3b82f6; font-size: 22px; }
+
+        nav { display: flex; gap: 32px; }
+
+        nav a {
+            color: #a0aec0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        nav a:hover, nav a.active { color: #ffffff; }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 2px;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            width: 44px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .toggle-circle {
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        /* Hero Text Container */
+        .hero-section {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 40px;
+        }
+
+        .hero-section h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .hero-section h1 span {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-separator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sub-separator .line { width: 40px; height: 1px; background: rgba(255, 255, 255, 0.25); }
+        .sub-separator i { color: #60a5fa; font-size: 13px; transform: rotate(-45deg); }
+        .hero-section p { color: #a0aec0; font-size: 14.5px; max-width: 550px; margin: 0 auto; line-height: 1.5; }
+
+        /* Portal Main Body Grid Grid Layout */
+        .portal-layout {
+            max-width: 1300px;
+            margin: 0 auto 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 2.3fr 1fr;
+            gap: 24px;
+        }
+
+        /* Left Split Row Components */
+        .news-left-stack { display: flex; flex-direction: column; gap: 24px; position: relative; }
+
+        /* Carousel Feature Top Story Display Box */
+        .top-story-carousel {
+            background: linear-gradient(145deg, rgba(13, 18, 35, 0.75) 0%, rgba(7, 9, 18, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            min-height: 360px;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .carousel-content {
+            flex: 1.1;
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 2;
+        }
+
+        .top-tag {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 4px;
+            width: fit-content;
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .carousel-content h2 { font-size: 28px; font-weight: 700; line-height: 1.3; margin-bottom: 14px; }
+        .carousel-content p { color: #a0aec0; font-size: 13.5px; line-height: 1.6; margin-bottom: 22px; }
+
+        .meta-row { display: flex; gap: 20px; color: #718096; font-size: 12px; margin-bottom: 25px; }
+        .meta-row span i { margin-right: 6px; color: #4a5568; }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: fit-content;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover { background: #ffffff; color: #020208; border-color: #ffffff; }
+
+        .carousel-graphic-side {
+            flex: 1.2;
+            position: relative;
+            overflow: hidden;
+            background: #05070f;
+        }
+
+        .carousel-graphic-side::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; width: 35%; height: 100%;
+            background: linear-gradient(90deg, #070912 0%, transparent 100%);
+            z-index: 1;
+        }
+
+        .carousel-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+
+        /* Carousel Interactive Directional Chevron Controllers */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(15, 22, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+        .nav-arrow:hover { background: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: #3b82f6; }
+        .arrow-left { left: -20px; }
+        .arrow-right { right: -20px; }
+
+        .pagination-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 45px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); cursor: pointer; transition: all 0.3s; }
+        .dot.active { background: #3b82f6; width: 14px; border-radius: 4px; }
+
+        /* Bottom Subcards Grid Structure */
+        .articles-subgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+        .news-card {
+            background: rgba(13, 18, 35, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .card-header-img { width: 100%; height: 115px; overflow: hidden; background: #05070f; }
+        .card-header-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+
+        .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+        .card-body h3 { font-size: 13px; font-weight: 700; line-height: 1.4; color: #ffffff; margin-bottom: 12px; min-height: 56px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .card-meta { display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 10.5px; margin-bottom: 14px; margin-top: auto; }
+        
+        .card-link { color: #60a5fa; font-size: 11.5px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; width: fit-content; transition: color 0.2s; }
+        .card-link:hover { color: #a78bfa; }
+
+        .news-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.12); background: rgba(13, 18, 35, 0.6); box-shadow: 0 12px 24px rgba(0,0,0,0.4); }
+        .news-card:hover .card-header-img img { transform: scale(1.05); }
+
+        /* Right Panel Widgets Column Layout */
+        .widgets-column { display: flex; flex-direction: column; gap: 24px; }
+
+        .widget {
+            background: linear-gradient(145deg, rgba(11, 15, 30, 0.7) 0%, rgba(6, 8, 16, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .widget-title { font-size: 16px; font-weight: 700; margin-bottom: 18px; color: #ffffff; letter-spacing: -0.2px; }
+
+        /* Categories List Styling */
+        .categories-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .category-label { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: #cbd5e1; font-weight: 500; }
+        .category-label i { color: #60a5fa; font-size: 14px; }
+        .category-badge { background: rgba(255, 255, 255, 0.05); color: #64748b; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.02); }
+
+        .category-item:hover { background: rgba(59, 130, 246, 0.06); border-color: rgba(59, 130, 246, 0.2); }
+        .category-item:hover .category-label { color: #ffffff; }
+        .category-item:hover .category-badge { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+        /* Trending Feed Sidebar Row Items */
+        .trending-feed { display: flex; flex-direction: column; gap: 16px; }
+
+        .trending-item { display: flex; gap: 16px; align-items: center; cursor: pointer; }
+
+        .trend-img-box { width: 72px; height: 50px; border-radius: 6px; overflow: hidden; background: #05070f; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.04); }
+        .trend-img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .trend-rank { font-size: 18px; font-weight: 700; color: #3b82f6; width: 24px; text-align: center; }
+
+        .trend-meta-side { display: flex; flex-direction: column; justify-content: center; }
+        .trend-meta-side h4 { font-size: 12px; font-weight: 600; line-height: 1.4; color: #e2e8f0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+        .trend-meta-side span { color: #64748b; font-size: 10px; }
+
+        .trending-item:hover h4 { color: #60a5fa; }
+
+        /* Analytics Footer Section Summary Row Counters */
+        .summary-dashboard-footer {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: rgba(6, 9, 22, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 22px 28px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .metric-card i { font-size: 26px; color: #8b5cf6; }
+        
+        .metric-info h3 { font-size: 22px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+        .metric-info p { font-size: 12px; color: #64748b; margin-top: 2px; white-space: nowrap; }
+
+        /* Animation class triggers */
+        .fade-out { opacity: 0; transform: translateY(4px); }
+    /* =========================
+   Animated Space Stars
+========================= */
+
+#stars,
+#stars2,
+#stars3{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:-1;
+}
+
+#stars{
+    background-image:
+        radial-gradient(2px 2px at 20px 30px,#fff,transparent),
+        radial-gradient(2px 2px at 120px 130px,#fff,transparent),
+        radial-gradient(1px 1px at 250px 80px,#fff,transparent),
+        radial-gradient(2px 2px at 350px 220px,#fff,transparent),
+        radial-gradient(1px 1px at 500px 180px,#fff,transparent);
+
+    background-repeat:repeat;
+    background-size:600px 600px;
+
+    animation:moveStars 150s linear infinite;
+}
+
+#stars2{
+    background-image:
+        radial-gradient(2px 2px,#ffffff80,transparent);
+
+    background-size:250px 250px;
+
+    animation:moveStars 220s linear infinite reverse;
+}
+
+#stars3{
+    background-image:
+        radial-gradient(1px 1px,#ffffff50,transparent);
+
+    background-size:150px 150px;
+
+    animation:moveStars 300s linear infinite;
+}
+
+@keyframes moveStars{
+    from{
+        transform:translateY(0);
+    }
+    to{
+        transform:translateY(-2000px);
+    }
+}
+
+/* Shooting Star */
+
+.shooting-star{
+    position:fixed;
+    top:-100px;
+     width:2px;
+    height:250px;
+    filter:drop-shadow(0 0 8px white);
+
+    background:linear-gradient(
+        white,
+        transparent
+    );
+
+    transform:rotate(45deg);
+
+    z-index:-1;
+
+    animation:shooting 4s linear forwards;
+}
+
+@keyframes shooting{
+
+    from{
+        opacity:1;
+    }
+
+    to{
+        transform:
+        translate(1200px,1200px)
+        rotate(45deg);
+
+        opacity:0;
+    }
+}
+/* =========================
+   Responsive Design
+========================= */
+
+@media(max-width:1200px){
+
+    .articles-subgrid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .portal-layout{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:992px){
+
+    header{
+        padding:20px;
+    }
+
+    .top-story-carousel{
+        flex-direction:column;
+        min-height:auto;
+    }
+
+    .carousel-content{
+        padding:30px;
+    }
+
+    .carousel-graphic-side{
+        height:300px;
+    }
+
+    .summary-dashboard-footer{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:768px){
+
+    header{
+        flex-direction:column;
+        gap:20px;
+    }
+
+    nav{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:15px;
+    }
+
+    .hero-section h1{
+        font-size:34px;
+    }
+
+    .carousel-content h2{
+        font-size:24px;
+    }
+
+    .articles-subgrid{
+        grid-template-columns:1fr;
+    }
+
+    .summary-dashboard-footer{
+        grid-template-columns:1fr;
+    }
+
+    .widget{
+        padding:18px;
+    }
+
+    .metric-card{
+        padding:18px;
+    }
+
+    .nav-arrow{
+        width:36px;
+        height:36px;
+    }
+
+    .arrow-left{
+        left:10px;
+    }
+
+    .arrow-right{
+        right:10px;
+    }
+}
+
+@media(max-width:480px){
+
+    .hero-section h1{
+        font-size:28px;
+    }
+
+    .hero-section p{
+        font-size:13px;
+        padding:0 10px;
+    }
+
+    .carousel-content{
+        padding:20px;
+    }
+
+    .carousel-content h2{
+        font-size:20px;
+    }
+
+    .carousel-content p{
+        font-size:13px;
+    }
+
+    .meta-row{
+        flex-direction:column;
+        gap:8px;
+    }
+
+    .metric-info h3{
+        font-size:18px;
+    }
+
+    .metric-info p{
+        font-size:11px;
+    }
+
+    .ambient-sat{
+        display:none;
+    }
+}
+.star{
+    position: fixed;
+    background: white;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: twinkle linear infinite;
+    z-index: -1;
+}
+
+@keyframes twinkle{
+    0%,100%{
+        opacity:0.2;
+        transform:scale(1);
+    }
+    50%{
+        opacity:1;
+        transform:scale(1.8);
+    }
+}
+.galaxy-glow{
+    position:fixed;
+    width:800px;
+    height:800px;
+
+    background:radial-gradient(
+        circle,
+        rgba(90,120,255,.15),
+        transparent 70%
+    );
+
+    top:-200px;
+    left:-200px;
+
+    filter:blur(60px);
+
+    animation: galaxyMove 20s ease-in-out infinite alternate;
+
+    z-index:-2;
+}
+
+@keyframes galaxyMove{
+    from{
+        transform:translate(0,0);
+    }
+    to{
+        transform:translate(200px,100px);
+    }
+}
+.star{
+    animation:
+      twinkle linear infinite,
+      floatStar 20s ease-in-out infinite;
+}
+
+@keyframes floatStar{
+    0%{
+        transform:translateY(0px);
+    }
+    50%{
+        transform:translateY(-15px);
+    }
+    100%{
+        transform:translateY(0px);
+    }
+}
+    </style>
+</head>
+<body>
+
+    <svg class="ambient-sat" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20,40 L40,40 L40,60 L20,60 Z" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+        <line x1="40" y1="50" x2="60" y2="50" stroke="#64748b" stroke-width="2"/>
+        <circle cx="68" cy="50" r="8" fill="none" stroke="#8b5cf6" stroke-width="2"/>
+        <path d="M68,30 L68,42" stroke="#64748b" stroke-width="1"/>
+        <path d="M68,58 L68,70" stroke="#64748b" stroke-width="1"/>
+        <rect x="10" y="43" width="10" height="14" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="0.8"/>
+        <rect x="40" y="43" width="10" height="14" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="0.8"/>
+    </svg>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-globe"></i> Space Explorer
+        </div>
+                <nav>
+            <a href="./index.html"  >Home</a>
+            <a href="./planet.html">Planets</a>
+            <a href="./mission.html">Missions</a>
+            <a href="./astronot.html">Astronauts</a>
+            <a href="./news.html" class="active">News</a>
+            <a href="./gallery.html">Gallery</a>
+           
+        </nav>
+        <div class="theme-toggle">
+            <div class="toggle-circle"></div>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <h1>Latest Space <span>News</span></h1>
+        <div class="sub-separator">
+            <div class="line"></div>
+            <i class="fa-solid fa-rocket"></i>
+            <div class="line"></div>
+        </div>
+        <p>Stay updated with the latest discoveries, missions and achievements from around the universe.</p>
+    </section>
+
+    <main class="portal-layout">
+        
+        <div class="news-left-stack">
+            
+            <button class="nav-arrow arrow-left" id="prevSlideBtn"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="nav-arrow arrow-right" id="nextSlideBtn"><i class="fa-solid fa-chevron-right"></i></button>
+
+            <div class="top-story-carousel">
+                <div class="carousel-content" id="carouselContentShell">
+                    <div class="top-tag">Top Story</div>
+                    <h2 id="heroTitle">ISRO Successfully Launches Aditya-L1 Solar Mission</h2>
+                    <p id="heroDescription">India's first solar mission Aditya-L1 has been successfully launched to study the Sun's atmosphere and its impact on space weather.</p>
+                    <div class="meta-row">
+                        <span><i class="fa-regular fa-calendar"></i><span id="heroDate">2 Sept 2023</span></span>
+                        <span><i class="fa-solid fa-tag"></i><span id="heroSource">ISRO</span></span>
+                    </div>
+                    <button class="action-btn">Read Full Story <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <div class="carousel-graphic-side">
+                    <img class="carousel-img" id="heroImage" src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?q=80&w=800" alt="Space Mission">
+                </div>
+                <div class="pagination-dots" id="carouselDotTrack">
+                    </div>
+            </div>
+
+            <div class="articles-subgrid">
+                <div class="news-card">
+                    <div class="card-header-img">
+                        <img src="https://media.gettyimages.com/id/81847201/vector/artists-rendition-of-mars-rover.jpg?s=612x612&w=0&k=20&c=p0zM3FVmJBXbVq8Db4Wv4UY35uCXoKpwb9gPiNdpJhU=" alt="Mars Rover">
+                    </div>
+                    <div class="card-body">
+                        <h3>NASA's Perseverance Rover Finds New Clues on Mars</h3>
+                        <div class="card-meta"><i class="fa-regular fa-calendar"></i> 25 Aug 2024</div>
+                        
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="card-header-img">
+                        <img src="https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/zhuque-2e_block_image_20260514152313.jpg" alt="Space Launch Tracker">
+                    </div>
+                    <div class="card-body">
+                        <h3>Record Breaking Year for Space Launches in 2024</h3>
+                        <div class="card-meta"><i class="fa-regular fa-calendar"></i> 24 Aug 2024</div>
+                        
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="card-header-img">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=400" alt="Cosmic Nebula Discovery">
+                    </div>
+                    <div class="card-body">
+                        <h3>Scientists Discover New Exoplanet in Habitable Zone</h3>
+                        <div class="card-meta"><i class="fa-regular fa-calendar"></i> 22 Aug 2024</div>
+                        
+                    </div>
+                </div>
+                <div class="news-card">
+                    <div class="card-header-img">
+                        <img src="https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=400" alt="Astronauts Module">
+                    </div>
+                    <div class="card-body">
+                        <h3>Gaganyaan Mission Enters Next Phase of Preparation</h3>
+                        <div class="card-meta"><i class="fa-regular fa-calendar"></i> 20 Aug 2024</div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="widgets-column">
+            
+            <div class="widget">
+                <div class="widget-title">Categories</div>
+                <div class="categories-list">
+                    <div class="category-item">
+                        <div class="category-label"><i class="fa-solid fa-rocket"></i> ISRO Missions</div>
+                        <div class="category-badge">12</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-label"><i class="fa-solid fa-shuttle-space"></i> Space Discoveries</div>
+                        <div class="category-badge">18</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-label"><i class="fa-solid fa-user-astronaut"></i> Astronomy</div>
+                        <div class="category-badge">15</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-label"><i class="fa-solid fa-microchip"></i> Technology</div>
+                        <div class="category-badge">10</div>
+                    </div>
+                    <div class="category-item">
+                        <div class="category-label"><i class="fa-solid fa-earth-americas"></i> Global Space News</div>
+                        <div class="category-badge">20</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget">
+                <div class="widget-title">Trending News</div>
+                <div class="trending-feed">
+                    <div class="trending-item">
+                        <div class="trend-img-box"><img src="https://images.unsplash.com/photo-1608178398319-48f814d0750c?q=80&w=150" alt="Moon Module"></div>
+                        <div class="trend-rank">01</div>
+                        <div class="trend-meta-side">
+                            <h4>Chandrayaan-3 Completes One Year on Moon</h4>
+                            <span>23 Aug 2024</span>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trend-img-box"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=150" alt="Nebula Orbit"></div>
+                        <div class="trend-rank">02</div>
+                        <div class="trend-meta-side">
+                            <h4>NASA's James Webb Captures Stunning Galaxy</h4>
+                            <span>21 Aug 2024</span>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trend-rank-box-3 trending-item">
+                            <div class="trend-img-box"><img src="https://images.unsplash.com/photo-1516849841032-87cbac4d88f7?q=80&w=150" alt="Rocket Flight Vertical"></div>
+                            <div class="trend-rank">03</div>
+                            <div class="trend-meta-side">
+                                <h4>SpaceX Starship Completes Successful Test</h4>
+                                <span>19 Aug 2024</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="summary-dashboard-footer">
+        <div class="metric-card">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <div class="metric-info">
+                <h3>100+</h3>
+                <p>Missions Completed By ISRO & NASA</p>
+            </div>
+        </div>
+        <div class="metric-card">
+            <i class="fa-solid fa-satellite"></i>
+            <div class="metric-info">
+                <h3>500+</h3>
+                <p>Satellites Launched Into Earth Orbit</p>
+            </div>
+        </div>
+        <div class="metric-card">
+            <i class="fa-solid fa-planet-ring"></i>
+            <i class="fa-solid fa-globe"></i>
+            <div class="metric-info">
+                <h3>8</h3>
+                <p>Planets in Our Solar System</p>
+            </div>
+        </div>
+        <div class="metric-card">
+            <i class="fa-regular fa-star"></i>
+            <div class="metric-info">
+                <h3>∞</h3>
+                <p>Possibilities Beyond Imagination</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createStars(){
+
+    for(let i=0;i<300;i++){
+
+        const star = document.createElement("div");
+
+        star.classList.add("star");
+
+        let size = Math.random() * 3;
+
+        star.style.width = size + "px";
+        star.style.height = size + "px";
+
+        star.style.left =
+        Math.random() * window.innerWidth + "px";
+
+        star.style.top =
+        Math.random() * window.innerHeight + "px";
+
+        star.style.animationDuration =
+        (2 + Math.random() * 4) + "s";
+
+        document.body.appendChild(star);
+    }
+}
+
+createStars();
+        const rotatingCarouselStories = [
+            {
+                title: "ISRO Successfully Launches Aditya-L1 Solar Mission",
+                desc: "India's first solar mission Aditya-L1 has been successfully launched to study the Sun's atmosphere and its impact on space weather patterns.",
+                date: "2 Sept 2023",
+                source: "ISRO",
+                image: "https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?q=80&w=800"
+            },
+            {
+                title: "James Webb Discovery Alters Core Cosmic Theories",
+                desc: "Astronomers exploring early space clusters report unexpected galaxy sizing structural readings that challenge our current cosmic evolutionary understanding.",
+                date: "14 Jan 2024",
+                source: "NASA",
+                image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=800"
+            },
+            {
+                title: "Deep Space Station Trajectory Operations Finalized",
+                desc: "Global space consortium elements approved the permanent structural path layout maps for the next human lunar base relay outposts.",
+                date: "30 May 2024",
+                source: "ESA / Global",
+                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=800"
+            }
+        ];
+
+        let currentSlideIdx = 0;
+        const textShell = document.getElementById('carouselContentShell');
+        const graphicTrack = document.getElementById('heroImage');
+        const dotsRowTrack = document.getElementById('carouselDotTrack');
+
+        // Dynamic Dot Indicators Initial setup loop
+        rotatingCarouselStories.forEach((_, idx) => {
+            const indicatorDotElement = document.createElement('div');
+            indicatorDotElement.className = `dot ${idx === 0 ? 'active' : ''}`;
+            indicatorDotElement.onclick = () => renderSlideFrame(idx);
+            dotsRowTrack.appendChild(indicatorDotElement);
+        });
+
+        // Carousel Switching Sequence Logic Engine
+        function renderSlideFrame(targetIdx) {
+            currentSlideIdx = targetIdx;
+            
+            // Text and graphic entry animation transition pipeline tags
+            textShell.classList.add('fade-out');
+            graphicTrack.classList.add('fade-out');
+
+            setTimeout(() => {
+                const activeDataRecord = rotatingCarouselStories[targetIdx];
+                
+                // Mount new textual details onto nodes
+                document.getElementById('heroTitle').innerText = activeDataRecord.title;
+                document.getElementById('heroDescription').innerText = activeDataRecord.desc;
+                document.getElementById('heroDate').innerText = activeDataRecord.date;
+                document.getElementById('heroSource').innerText = activeDataRecord.source;
+                graphicTrack.src = activeDataRecord.image;
+
+                // Sync navigation element dot visual highlights classes 
+                document.querySelectorAll('.dot').forEach((d, i) => {
+                    d.classList.toggle('active', i === targetIdx);
+                });
+
+                // Clear structural fade layout transition locks
+                textShell.classList.remove('fade-out');
+                graphicTrack.classList.remove('fade-out');
+            }, 250);
+        }
+
+        // Add action triggers to navigation chevrons
+        document.getElementById('prevSlideBtn').onclick = () => {
+            let indexToLoad = currentSlideIdx - 1 < 0 ? rotatingCarouselStories.length - 1 : currentSlideIdx - 1;
+            renderSlideFrame(indexToLoad);
+        };
+
+        document.getElementById('nextSlideBtn').onclick = () => {
+            let indexToLoad = currentSlideIdx + 1 >= rotatingCarouselStories.length ? 0 : currentSlideIdx + 1;
+            renderSlideFrame(indexToLoad);
+        };
+        /* Shooting Stars */
+
+setInterval(()=>{
+
+    const star = document.createElement("div");
+
+    star.classList.add("shooting-star");
+
+    star.style.left =
+    Math.random() * window.innerWidth + "px";
+
+    document.body.appendChild(star);
+
+    setTimeout(()=>{
+        star.remove();
+    },4000);
+
+},1200);
+    </script>
+    <div id="stars"></div>
+<div id="stars2"></div>
+<div class="galaxy-glow"></div>
+<div id="stars3"></div>
+</body>
+</html>

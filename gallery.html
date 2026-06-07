@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Space Explorer - Gallery</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* =========================
+   GLOBAL
+========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #020617;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* =========================
+   STAR BACKGROUND
+========================= */
+
+        #starCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .bg-glow::before {
+            content: '';
+            position: absolute;
+
+            width: 700px;
+            height: 700px;
+
+            border-radius: 50%;
+
+            background: rgba(59, 130, 246, .15);
+
+            filter: blur(140px);
+
+            top: -250px;
+            left: -200px;
+
+            animation: floatBlue 15s ease-in-out infinite alternate;
+        }
+
+        .bg-glow::after {
+            content: '';
+
+            position: absolute;
+
+            width: 600px;
+            height: 600px;
+
+            border-radius: 50%;
+
+            background: rgba(168, 85, 247, .15);
+
+            filter: blur(140px);
+
+            right: -150px;
+            bottom: -150px;
+
+            animation: floatPurple 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBlue {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(120px);
+            }
+        }
+
+        @keyframes floatPurple {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-150px);
+            }
+        }
+
+        /* =========================
+   NAVBAR
+========================= */
+
+       header{
+  
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:24px 80px;
+
+  
+}
+
+     .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:18px;
+    font-weight:700;
+}
+
+.logo i{
+    color:#4a90e2;
+    font-size:22px;
+}
+
+        .logo span {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        nav{
+    display:flex;
+    gap:32px;
+}
+
+nav a{
+    color:#a0aec0;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:500;
+    transition:.3s;
+    position:relative;
+    padding:4px 0;
+}
+
+nav a:hover,
+nav a.active{
+    color:white;
+}
+
+nav a.active::after{
+    content:'';
+    position:absolute;
+    left:0;
+    bottom:-4px;
+    width:100%;
+    height:2px;
+    background:linear-gradient(
+        90deg,
+        #4a90e2,
+        #9b51e0
+    );
+}
+
+        /* =========================
+   HERO
+========================= */
+
+        .hero {
+            padding: 120px 100px 240px;
+            text-align: center;
+                height: 30vh;
+                display: inline;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .hero span {
+            background: linear-gradient(135deg,
+                    #60a5fa,
+                    #a855f7);
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 800px;
+            margin: auto;
+
+            color: #94a3b8;
+
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        /* =========================
+   FILTER BUTTONS
+========================= */
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+
+            gap: 12px;
+
+            margin-bottom: 60px;
+
+            padding: 0 20px;
+        }
+
+        .filter-btn {
+            padding: 12px 22px;
+
+            border-radius: 50px;
+
+            border: 1px solid rgba(255, 255, 255, .08);
+
+            background: rgba(255, 255, 255, .05);
+
+            color: #cbd5e1;
+
+            cursor: pointer;
+
+            transition: .35s;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-3px);
+
+            border-color: #3b82f6;
+
+            box-shadow:
+                0 0 20px rgba(59, 130, 246, .25);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg,
+                    #2563eb,
+                    #7c3aed);
+
+            border: none;
+            color: white;
+        }
+
+        /* =========================
+   GALLERY
+========================= */
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: .2;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+        }
+
+        .nebula {
+
+            position: fixed;
+
+            width: 700px;
+            height: 700px;
+
+            background:
+                radial-gradient(circle,
+                    rgba(128, 0, 255, .15),
+                    transparent);
+
+            filter: blur(80px);
+
+            animation:
+                floatNebula 20s infinite alternate;
+
+            z-index: -9;
+        }
+
+        @keyframes floatNebula {
+
+            from {
+                transform:
+                    translate(-100px, -50px);
+            }
+
+            to {
+                transform:
+                    translate(100px, 50px);
+            }
+
+        }
+
+        .ambient-planet-left {
+
+            position: fixed;
+
+            width: 400px;
+            height: 400px;
+
+            left: -200px;
+            top: 15%;
+
+            background:
+                radial-gradient(circle at 70% 30%,
+                    rgba(255, 255, 255, .05),
+                    rgba(0, 0, 0, .8));
+
+            border-radius: 50%;
+
+            opacity: .3;
+
+            z-index: -8;
+        }
+
+        .ambient-planet-right {
+
+            position: fixed;
+
+            width: 500px;
+            height: 500px;
+
+            right: -150px;
+            top: 5%;
+
+            background:
+                radial-gradient(circle at 30% 40%,
+                    #1a1430,
+                    #080611);
+
+            border-radius: 50%;
+
+            opacity: .5;
+
+            z-index: -8;
+        }
+
+        .gallery {
+            max-width: 1500px;
+
+            margin: auto;
+
+            padding: 0 30px 100px;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(340px, 1fr));
+
+            gap: 28px;
+        }
+
+        .card {
+
+            background:
+                rgba(255, 255, 255, .04);
+
+            backdrop-filter: blur(20px);
+
+            border:
+                1px solid rgba(255, 255, 255, .08);
+
+            border-radius: 20px;
+
+            overflow: hidden;
+
+            transition: .4s;
+        }
+
+        .card:hover {
+
+            transform:
+                translateY(-10px) scale(1.03);
+
+            box-shadow:
+                0 0 35px rgba(59, 130, 246, .25);
+        }
+
+        /* =========================
+   CARD
+========================= */
+
+        .card {
+            position: relative;
+
+            height: 420px;
+
+            overflow: hidden;
+
+            border-radius: 24px;
+
+            cursor: pointer;
+
+            transform-style: preserve-3d;
+
+            transition:
+                transform .4s ease,
+                box-shadow .4s ease;
+
+            background: #0f172a;
+
+            border: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .card:hover {
+            transform:
+                translateY(-10px);
+
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, .6),
+                0 0 35px rgba(59, 130, 246, .25);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            transition: 1s;
+        }
+
+        .card:hover img {
+            transform: scale(1.12);
+        }
+
+        .card::before {
+            content: '';
+
+            position: absolute;
+            inset: 0;
+
+            background: linear-gradient(to top,
+                    rgba(0, 0, 0, .95),
+                    rgba(0, 0, 0, .45),
+                    transparent);
+
+            z-index: 1;
+        }
+
+        .card-info {
+            position: absolute;
+
+            bottom: 0;
+            left: 0;
+
+            width: 100%;
+
+            padding: 25px;
+
+            z-index: 2;
+        }
+
+        .card-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .card-info p {
+            color: #cbd5e1;
+            font-size: .95rem;
+        }
+
+        /* =========================
+   LIGHTBOX
+========================= */
+
+        .lightbox {
+            position: fixed;
+
+            inset: 0;
+
+            background: rgba(0, 0, 0, .95);
+
+            display: none;
+
+            justify-content: center;
+            align-items: center;
+
+            z-index: 5000;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 85vh;
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 0 50px rgba(59, 130, 246, .4);
+        }
+
+        .close-btn {
+            position: absolute;
+
+            top: 25px;
+            right: 30px;
+
+            font-size: 2rem;
+
+            cursor: pointer;
+        }
+
+        /* =========================
+   FOOTER
+========================= */
+
+        footer {
+            text-align: center;
+
+            padding: 40px 20px;
+
+            color: #94a3b8;
+
+            border-top: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        /* =========================
+   RESPONSIVE
+========================= */
+
+        @media(max-width:1200px) {
+
+            .hero h1 {
+                font-size: 3.8rem;
+            }
+
+        }
+
+        @media(max-width:992px) {
+
+            header {
+                padding: 16px 30px;
+            }
+
+            nav {
+                gap: 18px;
+            }
+
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .gallery {
+                grid-template-columns:
+                    repeat(auto-fit, minmax(280px, 1fr));
+            }
+
+        }
+
+        @media(max-width:768px) {
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                padding-top: 60px;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .card {
+                height: 350px;
+            }
+
+        }
+
+        @media(max-width:480px) {
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: .95rem;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+                padding: 0 15px 80px;
+            }
+
+            .card {
+                height: 320px;
+            }
+
+            .logo span {
+                font-size: 1rem;
+            }
+
+        }
+
+        .filter-btn {
+
+            background: rgba(255, 255, 255, .04);
+
+            border: 1px solid rgba(255, 255, 255, .08);
+
+            padding: 12px 24px;
+
+            border-radius: 12px;
+
+            color: #a0aec0;
+
+            transition: .3s;
+        }
+
+        .filter-btn:hover {
+
+            transform: translateY(-5px);
+
+            border-color: #3b82f6;
+
+            box-shadow:
+                0 0 20px rgba(59, 130, 246, .25);
+
+        }
+
+        .filter-btn.active {
+
+            background:
+                rgba(74, 144, 226, .12);
+
+            border: 1px solid #3b82f6;
+
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="starCanvas"></canvas>
+    <div id="stars"></div>
+    <div class="nebula"></div>
+    <div class="ambient-planet-left"></div>
+    <div class="ambient-planet-right"></div>
+    <div class="bg-glow"></div>
+
+    <!-- NAVBAR -->
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-globe"></i> Space Explorer
+        </div>
+
+        <nav>
+            <a href="./index.html">Home</a>
+            <a href="./planet.html">Planets</a>
+            <a href="./mission.html">Missions</a>
+            <a href="./astronaut.html">Astronauts</a>
+            <a href="./news.html">News</a>
+            <a href="./gallery.html" class="active">Gallery</a>
+        </nav>
+
+        <div class="theme-toggle">
+            <div class="toggle-circle"></div>
+        </div>
+    </header>
+    <!-- HERO -->
+<section class="hero">
+    <h1>Space <span>Gallery</span></h1>
+
+    <p>
+        Explore breathtaking planets,
+        galaxies, astronauts and
+        historic space missions.
+    </p>
+</section>
+
+    <!-- FILTERS -->
+
+    <div class="filters">
+
+        <button class="filter-btn active" data-filter="all">
+            All
+        </button>
+
+        <button class="filter-btn" data-filter="planet">
+            Planets
+        </button>
+
+        <button class="filter-btn" data-filter="galaxy">
+            Galaxies
+        </button>
+
+
+
+
+
+        <button class="filter-btn" data-filter="mission">
+            Missions
+        </button>
+
+        <button class="filter-btn" data-filter="astronaut">
+            Astronauts
+        </button>
+
+    </div>
+
+    <!-- GALLERY -->
+
+    <section class="gallery">
+
+        <!-- CARD 1 -->
+
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/027/181/962/small_2x/earth-graphy-globe-earth-globe-atmosphere-world-generative-ai-free-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>Earth</h3>
+                <p>Our home planet and the only known world to support life.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/043/605/726/small_2x/mercury-planet-on-isolated-transparent-background-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>mercury</h3>
+                <p>The closest planet to the Sun and the smallest in our Solar System.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/032/325/403/small_2x/venus-planet-isolated-on-transparent-background-file-cut-out-ai-generated-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>venus</h3>
+                <p>The hottest planet, covered by thick clouds and a toxic atmosphere.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/046/497/950/small_2x/mars-planet-isolated-on-transparent-background-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>Mars</h3>
+                <p>The Red Planet, famous for its dusty surface and exploration missions.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/044/809/310/small_2x/jupiter-isolated-on-transparent-background-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>Jupiter</h3>
+                <p>The largest planet in the Solar System, known for its Great Red Spot.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/043/576/202/small_2x/saturn-planet-on-isolated-transparent-background-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>Saturn</h3>
+                <p>A giant gas planet famous for its stunning ring system.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/046/498/131/small_2x/uranus-planet-isolated-on-transparent-background-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>Uranus</h3>
+                <p>An icy giant that rotates on its side unlike any other planet.</p>
+            </div>
+
+        </div>
+
+        <!-- CARD 2 -->
+
+        <div class="card" data-category="planet">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/045/979/587/small_2x/stylish-isolated-neptune-cut-outs-high-quality-images-free-png.png"
+                alt="">
+
+            <div class="card-info">
+                <h3>Neptune</h3>
+                <p>The farthest planet from the Sun, known for powerful winds and storms.</p>
+            </div>
+
+        </div>
+
+        <!-- CARD 3 -->
+
+        <div class="card" data-category="galaxy">
+
+            <img src="https://cdn.esahubble.org/archives/images/thumb700x/heic2018b.jpg" alt="">
+
+            <div class="card-info">
+              <h3>Galaxy NGC 2525</h3>
+<p>A beautiful barred spiral galaxy located about 70 million light-years from Earth.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="galaxy">
+
+            <img src="https://cdn.esahubble.org/archives/images/thumb300y/opo0328a.jpg" alt="">
+
+            <div class="card-info">
+               <h3>Hubble Mosaic of the Majestic Sombrero Galaxy</h3>
+<p>Famous for its bright core and distinctive dust ring resembling a sombrero hat.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="galaxy">
+
+            <img src="https://cdn.esahubble.org/archives/images/thumb300y/heic0506a.jpg" alt="">
+
+            <div class="card-info">
+               <h3>Whirlpool Galaxy</h3>
+<p>A stunning spiral galaxy interacting with a nearby companion galaxy.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="galaxy">
+
+            <img src="https://cdn.esahubble.org/archives/images/thumb700x/heic0910s.jpg" alt="">
+
+            <div class="card-info">
+             <h3>Barred Spiral Galaxy NGC 6217</h3>
+<p>A spiral galaxy with a bright central bar and active star-forming regions.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="galaxy">
+
+            <img src="https://cdn.esahubble.org/archives/images/thumb700x/heic0910i.jpg" alt="">
+
+            <div class="card-info">
+            <h3>Galactic Wreckage in Stephan's Quintet</h3>
+<p>A group of interacting galaxies creating dramatic cosmic collisions and debris.</p>
+            </div>
+
+        </div>
+
+        <!-- CARD 4 -->
+
+
+
+
+
+
+
+        <!-- CARD 5 -->
+
+        <div class="card" data-category="astronaut">
+
+            <img src="https://i.pinimg.com/474x/f7/e9/66/f7e966f2b3d4248b039926f112236431.jpg" alt="">
+
+            <div class="card-info">
+            <h3>Rakesh Sharma</h3>
+<p>The first Indian astronaut to travel into space aboard Soyuz T-11 in 1984.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="astronaut">
+
+            <img src="https://i.pinimg.com/474x/2d/be/55/2dbe55e260fbafe45164e0166d52caf3.jpg" alt="">
+
+            <div class="card-info">
+              <h3>Kalpana Chawla</h3>
+<p>The first woman of Indian origin to travel into space and a NASA astronaut.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="astronaut">
+
+            <img src="https://cdn.britannica.com/02/136002-050-14E6EFA2/Sunita-Williams-2004.jpg?w=300" alt="">
+
+            <div class="card-info">
+           <h3>Sunita Williams</h3>
+<p>A NASA astronaut known for her long-duration missions aboard the ISS.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="astronaut">
+
+            <img src="https://cdn.britannica.com/68/262468-050-0B10B29C/Shubhanshu-Shukla-Indian-astronaut-Axiom-Mission-4-ISRO.jpg?w=300&h=1000"
+                alt="">
+
+            <div class="card-info">
+              <h3>Shubhanshu Shukla</h3>
+<p>An Indian Air Force pilot selected as an astronaut for India's human spaceflight program.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="astronaut">
+
+            <img src="https://live.staticflickr.com/65535/51728156917_6104e26efe_z.jpg" alt="">
+
+            <div class="card-info">
+              <h3>Anil Menon</h3>
+<p>A NASA astronaut, physician, and former flight surgeon supporting space missions.</p>
+            </div>
+
+        </div>
+
+        <!-- CARD 6 -->
+
+        <div class="card" data-category="mission">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/056/495/334/small_2x/lunar-module-landing-on-the-moon-surface-during-space-mission-at-night-photo.jpg"
+                alt="">
+
+            <div class="card-info">
+             <h3>Chandrayaan-3</h3>
+<p>India's historic mission that achieved a successful soft landing near the Moon's south pole.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="mission">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/050/437/053/small_2x/a-satellite-with-solar-panels-orbiting-photo.jpg"
+                alt="">
+
+            <div class="card-info">
+            <h3>Mangalyaan (MOM)</h3>
+<p>India's first Mars mission, successfully reaching Martian orbit in 2014.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="mission">
+
+            <img src="Https://static.vecteezy.com/system/resources/thumbnails/023/236/737/small_2x/a-spaceship-fly-around-the-moon-a-nebula-on-the-background-in-bright-neon-colors-generative-ai-photo.jpg"
+                alt="">
+
+            <div class="card-info">
+              <h3>Gaganyaan</h3>
+<p>India's first planned human spaceflight mission led by ISRO.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="mission">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/035/310/678/small_2x/ai-generated-scientists-watch-with-excitement-the-moment-of-launching-a-satellite-generative-ai-photo.jpg"
+                alt="">
+
+            <div class="card-info">
+              <h3>Aditya-L1</h3>
+<p>India's first solar observatory mission dedicated to studying the Sun.</p>
+            </div>
+
+        </div>
+        <div class="card" data-category="mission">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/067/862/835/small_2x/modern-space-communications-and-telecommunications-satellites-space-communications-satellite-in-low-orbit-around-the-earth-satellite-in-orbit-around-earth-with-solar-panels-photo.jpg"
+                alt="">
+
+            <div class="card-info">
+            <h3>AstroSat</h3>
+<p>India's first dedicated multi-wavelength space telescope for astronomy research.</p>
+            </div>
+        </div>
+
+        <div class="card" data-category="mission">
+
+            <img src="https://static.vecteezy.com/system/resources/thumbnails/005/768/337/small_2x/parker-solar-probe-approaching-to-sun-photo.jpg"
+                alt="">
+
+            <div class="card-info">
+               <h3>RLV-TD</h3>
+<p>ISRO's reusable launch vehicle technology demonstrator for future low-cost space missions.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- LIGHTBOX -->
+
+    <div class="lightbox" id="lightbox">
+
+        <span class="close-btn">
+            <i class="fa-solid fa-xmark"></i>
+        </span>
+
+        <img id="lightboxImg">
+
+    </div>
+
+    <footer>
+
+        © 2026 Space Explorer
+
+    </footer>
+
+    <script>
+        /* ==========================================
+       STARFIELD BACKGROUND
+    ========================================== */
+
+        const canvas = document.getElementById("starCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        const stars = [];
+
+        for (let i = 0; i < 250; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2.2,
+                speed: Math.random() * 0.5 + 0.1,
+                opacity: Math.random()
+            });
+        }
+
+        function animateStars() {
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+
+                ctx.beginPath();
+                ctx.arc(
+                    star.x,
+                    star.y,
+                    star.size,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle =
+                    `rgba(255,255,255,${star.opacity})`;
+
+                ctx.fill();
+
+                star.y += star.speed;
+
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+
+            });
+
+            requestAnimationFrame(animateStars);
+        }
+
+        animateStars();
+
+        /* ==========================================
+           FILTER BUTTONS
+        ========================================== */
+
+        const filterButtons =
+            document.querySelectorAll(".filter-btn");
+
+        const cards =
+            document.querySelectorAll(".card");
+
+        filterButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                document
+                    .querySelector(".filter-btn.active")
+                    ?.classList.remove("active");
+
+                button.classList.add("active");
+
+                const filter =
+                    button.dataset.filter;
+
+                cards.forEach(card => {
+
+                    const category =
+                        card.dataset.category;
+
+                    if (
+                        filter === "all" ||
+                        filter === category
+                    ) {
+
+                        card.style.display = "block";
+
+                        setTimeout(() => {
+                            card.style.opacity = "1";
+                            card.style.transform =
+                                "scale(1)";
+                        }, 100);
+
+                    } else {
+
+                        card.style.opacity = "0";
+                        card.style.transform =
+                            "scale(.9)";
+
+                        setTimeout(() => {
+                            card.style.display = "none";
+                        }, 200);
+
+                    }
+
+                });
+
+            });
+
+        });
+
+        /* ==========================================
+           LIGHTBOX
+        ========================================== */
+
+        const lightbox =
+            document.getElementById("lightbox");
+
+        const lightboxImg =
+            document.getElementById("lightboxImg");
+
+        const closeBtn =
+            document.querySelector(".close-btn");
+
+        cards.forEach(card => {
+
+            card.addEventListener("click", () => {
+
+                const image =
+                    card.querySelector("img");
+
+                lightboxImg.src =
+                    image.src;
+
+                lightbox.classList.add("active");
+
+            });
+
+        });
+
+        closeBtn.addEventListener("click", () => {
+
+            lightbox.classList.remove("active");
+
+        });
+
+        lightbox.addEventListener("click", e => {
+
+            if (e.target === lightbox) {
+
+                lightbox.classList.remove("active");
+
+            }
+
+        });
+
+        /* ==========================================
+           3D CARD TILT EFFECT
+        ========================================== */
+
+        cards.forEach(card => {
+
+            card.addEventListener(
+                "mousemove",
+                (e) => {
+
+                    const rect =
+                        card.getBoundingClientRect();
+
+                    const x =
+                        e.clientX - rect.left;
+
+                    const y =
+                        e.clientY - rect.top;
+
+                    const rotateY =
+                        ((x / rect.width) - 0.5) * 18;
+
+                    const rotateX =
+                        ((y / rect.height) - 0.5) * -18;
+
+                    card.style.transform =
+                        `
+                perspective(1000px)
+                rotateX(${rotateX}deg)
+                rotateY(${rotateY}deg)
+                translateY(-10px)
+                `;
+                }
+            );
+
+            card.addEventListener(
+                "mouseleave",
+                () => {
+
+                    card.style.transform =
+                        `
+                perspective(1000px)
+                rotateX(0deg)
+                rotateY(0deg)
+                translateY(0)
+                `;
+                }
+            );
+
+        });
+
+        /* ==========================================
+           SCROLL REVEAL
+        ========================================== */
+
+        const observer =
+            new IntersectionObserver(
+                entries => {
+
+                    entries.forEach(entry => {
+
+                        if (
+                            entry.isIntersecting
+                        ) {
+
+                            entry.target.classList.add(
+                                "show-card"
+                            );
+
+                        }
+
+                    });
+
+                },
+                {
+                    threshold: 0.15
+                }
+            );
+
+        cards.forEach(card => {
+
+            card.style.opacity = "0";
+            card.style.transform =
+                "translateY(50px)";
+
+            observer.observe(card);
+
+        });
+
+        /* ==========================================
+           SHOW CARD ANIMATION
+        ========================================== */
+
+        const revealStyle =
+            document.createElement("style");
+
+        revealStyle.innerHTML = `
+
+.card{
+transition:
+transform .5s ease,
+opacity .5s ease,
+box-shadow .4s ease;
+}
+
+.show-card{
+opacity:1 !important;
+transform:
+translateY(0px)
+!important;
+}
+
+`;
+
+        document.head.appendChild(revealStyle);
+
+        /* ==========================================
+           IMAGE LOADING EFFECT
+        ========================================== */
+
+        const images =
+            document.querySelectorAll("img");
+
+        images.forEach(img => {
+
+            img.addEventListener(
+                "load",
+                () => {
+
+                    img.style.opacity = "1";
+
+                }
+            );
+
+        });
+
+        /* ==========================================
+           KEYBOARD SUPPORT
+        ========================================== */
+
+        document.addEventListener(
+            "keydown",
+            (e) => {
+
+                if (
+                    e.key === "Escape"
+                ) {
+
+                    lightbox.classList.remove(
+                        "active"
+                    );
+
+                }
+
+            }
+        );
+
+        /* ==========================================
+           PAGE LOAD ANIMATION
+        ========================================== */
+
+        window.addEventListener(
+            "load",
+            () => {
+
+                document.body.style.opacity =
+                    "0";
+
+                setTimeout(() => {
+
+                    document.body.style.transition =
+                        "opacity 1s ease";
+
+                    document.body.style.opacity =
+                        "1";
+
+                }, 100);
+
+            }
+        );
+
+        /* ==========================================
+           PARALLAX HERO EFFECT
+        ========================================== */
+
+        window.addEventListener(
+            "mousemove",
+            (e) => {
+
+                const glow =
+                    document.querySelector(
+                        ".bg-glow"
+                    );
+
+                const x =
+                    (e.clientX /
+                        window.innerWidth -
+                        0.5) *
+                    30;
+
+                const y =
+                    (e.clientY /
+                        window.innerHeight -
+                        0.5) *
+                    30;
+
+                glow.style.transform =
+                    `translate(${x}px, ${y}px)`;
+
+            }
+        );
+
+        console.log(
+            "🚀 Space Explorer Loaded Successfully"
+        );
+        const starsContainer =
+            document.getElementById("stars");
+
+        for (let i = 0; i < 300; i++) {
+
+            const star =
+                document.createElement("div");
+
+            star.classList.add("star");
+
+            star.style.left =
+                Math.random() * 100 + "%";
+
+            star.style.top =
+                Math.random() * 100 + "%";
+
+            star.style.animationDelay =
+                Math.random() * 3 + "s";
+
+            starsContainer.appendChild(star);
+
+        }
+    </script>
+
+</body>
+
+</html>

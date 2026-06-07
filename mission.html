@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer - ISRO Space Missions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #03030c;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(244, 116, 33, 0.15) 0%, transparent 50%), /* Saffron ambient nebula */
+                radial-gradient(circle at 10% 80%, rgba(18, 137, 16, 0.1) 0%, transparent 50%),  /* Green ambient nebula */
+                radial-gradient(white, rgba(255,255,255,.2) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 1.5px, transparent 40px);
+            background-size: 100% 100%, 100% 100%, 450px 450px, 300px 300px;
+            background-position: 0 0, 0 0, 150px 150px, 320px 400px;
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        /* Header / Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: #ff9933;
+            font-size: 22px;
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        nav {
+            display: flex;
+            gap: 32px;
+        }
+
+        nav a {
+            color: #a0aec0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            padding: 4px 0;
+        }
+
+        nav a:hover, nav a.active {
+            color: #ffffff;
+        }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #ff9933, #128910);
+            border-radius: 2px;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            width: 44px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .toggle-circle {
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        /* Hero Titles */
+        .hero-section {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .hero-section h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-section h1 span {
+            background: linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #128910 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-separator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sub-separator .line {
+            width: 50px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        }
+
+        .sub-separator i {
+            color: #ff9933;
+            font-size: 14px;
+            animation: rocketFloat 2.5s infinite ease-in-out;
+        }
+
+        .hero-section p {
+            color: #a0aec0;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Mission Selector Grid */
+        .mission-selector-container {
+            max-width: 1200px;
+            margin: 0 auto 35px auto;
+            padding: 0 20px;
+        }
+
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(110px,1fr));
+            gap: 14px;
+        }
+
+        .mission-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 16px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mission-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(255, 153, 51, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .mission-card img {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            filter: grayscale(20%);
+        }
+
+        .mission-card span {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a0aec0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.3s ease;
+        }
+
+        /* Interactive Animations for Cards */
+        .mission-card:hover:not(.active) {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 153, 51, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .mission-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .mission-card.active {
+            background: rgba(255, 153, 51, 0.04);
+            border: 1.5px solid #ff9933;
+            box-shadow: 0 0 20px rgba(ff, 153, 51, 0.15), inset 0 0 12px rgba(255, 153, 51, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .mission-card.active span {
+            color: #ff9933;
+        }
+
+        .mission-card.active::before {
+            opacity: 1;
+        }
+
+        /* Main Display Box */
+        .showcase-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .display-box {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(10, 13, 26, 0.85) 0%, rgba(5, 6, 13, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 50px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            min-height: 580px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        /* Left Content Panel Animations */
+        .info-side {
+            flex: 1;
+            max-width: 45%;
+            opacity: 1;
+            transform: translateZ(0);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .info-side.changing {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        .info-side h2 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .mission-tagline {
+            color: #ff9933;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .mission-description {
+            color: #a0aec0;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            min-height: 80px;
+        }
+
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 24px;
+            color: #ff9933;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .stat-details p {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-bottom: 2px;
+        }
+
+        .stat-details h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* Right Graphic Side Layout */
+        .graphic-side {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .image-frame {
+            width: 520px;
+            height: 350px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .image-frame.changing {
+            opacity: 0;
+            transform: scale(0.95) rotateY(-5deg);
+        }
+
+        .main-mission-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .image-frame:hover .main-mission-img {
+            transform: scale(1.05);
+        }
+
+        /* Navigation Controls */
+        .nav-btn {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 153, 51, 0.15);
+            border-color: #ff9933;
+            color: #ff9933;
+            transform: scale(1.08);
+        }
+
+        .nav-btn-left { left: -8px; }
+        .nav-btn-right { right: -8px; }
+
+        /* Slideway Indicators */
+        .pagination-dots {
+            position: absolute;
+            bottom: 24px;
+            left: 60px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #ff9933;
+            width: 18px;
+            border-radius: 4px;
+            box-shadow: 0 0 8px #ff9933;
+        }
+
+        /* Core Keyframe Animations */
+        @keyframes rocketFloat {
+            0%, 100% { transform: translateY(0) rotate(-45deg); }
+            50% { transform: translateY(-4px) rotate(-45deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 2px rgba(255,153,51,0.4)); }
+            50% { filter: drop-shadow(0 0 10px rgba(255,153,51,0.8)); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 13px;
+            color: #a0aec0;
+        }
+        #stars,
+#stars2,
+#stars3{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:-1;
+}
+
+#stars{
+    background-image:
+    radial-gradient(2px 2px at 20px 30px,#fff,transparent),
+    radial-gradient(2px 2px at 40px 70px,#fff,transparent),
+    radial-gradient(1px 1px at 90px 40px,#fff,transparent),
+    radial-gradient(2px 2px at 160px 120px,#fff,transparent),
+    radial-gradient(1px 1px at 250px 180px,#fff,transparent);
+    
+    background-repeat:repeat;
+    background-size:300px 300px;
+
+    animation:moveStars 120s linear infinite;
+}
+
+#stars2{
+    background-image:
+    radial-gradient(2px 2px,#ffffff80,transparent);
+    
+    background-size:200px 200px;
+
+    animation:moveStars 180s linear infinite reverse;
+}
+
+#stars3{
+    background-image:
+    radial-gradient(1px 1px,#ffffff50,transparent);
+
+    background-size:150px 150px;
+
+    animation:moveStars 250s linear infinite;
+}
+
+@keyframes moveStars{
+    from{
+        transform:translateY(0);
+    }
+
+    to{
+        transform:translateY(-2000px);
+    }
+}
+.shooting-star{
+    position:fixed;
+    top:-100px;
+    width:3px;
+    height:120px;
+
+    background:linear-gradient(
+        white,
+        transparent
+    );
+
+    transform:rotate(45deg);
+
+    z-index:-1;
+
+    animation:shooting 4s linear forwards;
+}
+
+@keyframes shooting{
+
+    from{
+        opacity:1;
+    }
+
+    to{
+        transform:
+        translate(1000px,1000px)
+        rotate(45deg);
+
+        opacity:0;
+    }
+}
+@media(max-width:768px){
+
+header{
+    flex-direction:column;
+    padding:20px;
+    gap:20px;
+}
+
+nav{
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:15px;
+}
+
+.hero-section h1{
+    font-size:34px;
+}
+
+.hero-section p{
+    font-size:14px;
+}
+
+}
+@media(max-width:992px){
+
+.display-box{
+
+    flex-direction:column;
+
+    gap:40px;
+
+    padding:30px;
+}
+
+.info-side{
+    max-width:100%;
+}
+
+.graphic-side{
+    width:100%;
+    justify-content:center;
+}
+
+.image-frame{
+
+    width:100%;
+    max-width:600px;
+
+    height:320px;
+}
+
+}
+@media(max-width:768px){
+
+.display-box{
+
+    padding:20px;
+    min-height:auto;
+}
+
+.info-side h2{
+    font-size:30px;
+}
+
+.image-frame{
+
+    width:100%;
+    height:220px;
+}
+
+.pagination-dots{
+
+    left:50%;
+    transform:translateX(-50%);
+}
+
+.nav-btn{
+
+    width:40px;
+    height:40px;
+}
+
+}
+@media(max-width:480px){
+
+.hero-section h1{
+    font-size:28px;
+}
+
+.info-side h2{
+    font-size:24px;
+}
+
+.mission-description{
+    font-size:13px;
+}
+
+.stat-details h4{
+    font-size:12px;
+}
+
+.mission-card img{
+    width:45px;
+    height:45px;
+}
+
+}
+.image-frame{
+    animation:spaceFloat 6s ease-in-out infinite;
+}
+
+@keyframes spaceFloat{
+
+    0%,100%{
+        transform:translateY(0);
+    }
+
+    50%{
+        transform:translateY(-15px);
+    }
+}
+.display-box::before{
+    content:'';
+    position:absolute;
+    inset:-2px;
+
+    border-radius:24px;
+
+    background:
+    linear-gradient(
+        90deg,
+        #ff9933,
+        transparent,
+        #128910
+    );
+
+    z-index:-1;
+
+    filter:blur(25px);
+
+    opacity:.25;
+}
+.mission-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+    gap:14px;
+
+    overflow-x:auto;
+    scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+}
+
+.mission-grid::-webkit-scrollbar{
+    display:none;
+}
+
+.mission-card{
+    min-width:120px;
+}
+.image-frame.changing{
+    opacity:0;
+    transform:
+    scale(.92)
+    rotateY(-12deg)
+    rotateZ(-2deg);
+}
+.display-box{
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+}
+
+.display-box:active{
+    cursor: grabbing;
+}
+.image-frame{
+    transition: transform .3s ease;
+}
+@keyframes twinkle {
+
+    0%{
+        opacity:0;
+        transform:scale(0);
+    }
+
+    50%{
+        opacity:1;
+        transform:scale(1);
+    }
+
+    100%{
+        opacity:0;
+        transform:scale(0);
+    }
+
+}
+#nebula{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+
+    background:
+    radial-gradient(circle at 20% 30%, rgba(0,100,255,.15), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(255,0,150,.15), transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(0,255,200,.12), transparent 40%);
+
+    filter: blur(80px);
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-rocket"></i> Space Explorer
+        </div>
+        <nav>
+            <a href="./index.html"  >Home</a>
+            <a href="./planet.html">Planets</a>
+            <a href="./mission.html"class="active">Missions</a>
+            <a href="./astronot.html">Astronauts</a>
+            <a href="./news.html">News</a>
+            <a href="./gallery.html">Gallery</a>
+            
+        </nav>
+        <div class="theme-toggle">
+            <div class="toggle-circle"></div>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <h1>Our Space <span>Missions</span></h1>
+        <div class="sub-separator">
+            <div class="line"></div>
+            <i class="fa-solid fa-rocket"></i>
+            <div class="line"></div>
+        </div>
+        <p>Explore some of the most important Indian space missions<br>that made history globally.</p>
+    </section>
+
+    <div class="mission-selector-container">
+        <div class="mission-grid" id="missionGrid">
+            </div>
+    </div>
+
+    <div class="showcase-container">
+        <button class="nav-btn nav-btn-left" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn nav-btn-right" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+
+        <div class="display-box">
+            <div class="info-side" id="infoSide">
+                <h2 id="mName">Chandrayaan-3</h2>
+                <p class="mission-tagline" id="mTagline">India's Historic Lunar Triumph</p>
+                <p class="mission-description" id="mDesc">Loading description...</p>
+                
+                <div class="stats-list">
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-regular fa-calendar-days"></i></div>
+                        <div class="stat-details">
+                            <p>Launch Date</p>
+                            <h4 id="statLaunch">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-regular fa-clock"></i></div>
+                        <div class="stat-details">
+                            <p>Mission Duration</p>
+                            <h4 id="statDuration">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-solid fa-user-astronaut"></i></div>
+                        <div class="stat-details">
+                            <p>Key Figures / Payload</p>
+                            <h4 id="statPayload">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-solid fa-trophy"></i></div>
+                        <div class="stat-details">
+                            <p>Core Achievement</p>
+                            <h4 id="statAchievement">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-solid fa-shuttle-space"></i></div>
+                        <div class="stat-details">
+                            <p>Spacecraft & Launcher</p>
+                            <h4 id="statLauncherName">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="graphic-side">
+                <div class="image-frame" id="imageFrame">
+                    <img class="main-mission-img" id="mainImg" src="" alt="ISRO Mission Graphic">
+                </div>
+                <div class="pagination-dots" id="dotContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        ✦ "Look at the sky. We are not alone. The whole universe is friendly and conspires only to give the best to those who dream and work." — Dr. A.P.J. Abdul Kalam ✦
+    </footer>
+<div id="stars"></div>
+<div id="stars2"></div>
+<div id="nebula"></div>
+<div id="stars3"></div>
+    <script>
+        setInterval(()=>{
+
+    const star=document.createElement("div");
+
+    star.classList.add("shooting-star");
+
+    star.style.left=
+    Math.random()*window.innerWidth+"px";
+
+    document.body.appendChild(star);
+
+    setTimeout(()=>{
+        star.remove();
+    },4000);
+
+},2500);
+        // High Quality production assets covering dynamic Indian Space Missions
+        const missionsData = [
+            {
+                name: "Chandrayaan-3", tagline: "The Historic Southern Moon Landing",
+                desc: "Successfully landed the Vikram rover near the lunar south pole, making India the first nation to achieve this historic milestone and confirming water ice traces.",
+                launch: "July 14, 2023", duration: "1 Lunar Day (14 Earth Days)", payload: "Vikram Lander & Pragyan Rover",
+                achievement: "First country to land on Moon's South Pole", launcher: "LVM3-M4 Rocket",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/056/495/334/small_2x/lunar-module-landing-on-the-moon-surface-during-space-mission-at-night-photo.jpg"
+            },
+            {
+                name: "Mangalyaan (MOM)", tagline: "Martian Orbit on First Attempt",
+                desc: "India's first interplanetary mission. ISRO became the fourth space agency in the world to reach Mars, achieving it at a fraction of standard global budgets.",
+                launch: "November 5, 2013", duration: "7 Years, 10 Months", payload: "Mars Color Camera, MENCA analyzer",
+                achievement: "First nation to reach Mars orbit on debut attempt", launcher: "PSLV-C25 Rocket",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/050/437/053/small_2x/a-satellite-with-solar-panels-orbiting-photo.jpg"
+            },
+            {
+                name: "Gaganyaan", tagline: "India's Human Spaceflight Program",
+                desc: "Designed to send a 3-member Indian crew into a 400 km low Earth orbit for a multi-day mission, demonstrating indigenous human spaceflight capabilities.",
+                launch: "Planned 2026 (Test Flights Active)", duration: "3 to 7 Days Expected", payload: "Crew Module & Vyommitra Humanoid robot",
+                achievement: "First crewed sovereign orbital space program", launcher: "GSLV Mk III (LVM3)",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/023/236/737/small_2x/a-spaceship-fly-around-the-moon-a-nebula-on-the-background-in-bright-neon-colors-generative-ai-photo.jpg"
+            },
+            {
+                name: "Aditya-L1", tagline: "Observing Our Nearest Star",
+                desc: "India's first dedicated solar observatory spacecraft, positioned successfully at the Lagrange Point 1 (L1) to monitor solar winds and coronal mass ejections.",
+                launch: "September 2, 2023", duration: "5 Years (Design Life)", payload: "VELC, SUIT telescopes & Plasma Analyzers",
+                achievement: "Continuous solar tracking without eclipse barriers", launcher: "PSLV-C57 Rocket",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/035/310/678/small_2x/ai-generated-scientists-watch-with-excitement-the-moment-of-launching-a-satellite-generative-ai-photo.jpg"
+            },
+            {
+                name: "AstroSat", tagline: "Multi-Wavelength Space Observatory",
+                desc: "India's premier dedicated astronomy satellite capable of simultaneously monitoring cosmic targets across Ultraviolet, Optical, and X-ray spectrum channels.",
+                launch: "September 28, 2015", duration: "Active (Exceeded 5-Year target)", payload: "UltraViolet Imaging Telescope (UVIT), LAXPC",
+                achievement: "Discovered rare extreme-UV emitting galaxies", launcher: "PSLV-C30",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/067/862/835/small_2x/modern-space-communications-and-telecommunications-satellites-space-communications-satellite-in-low-orbit-around-the-earth-satellite-in-orbit-around-earth-with-solar-panels-photo.jpg"
+            },
+            {
+                name: "Chandrayaan-1", tagline: "Discovering Water on the Moon",
+                desc: "ISRO's breakthrough deep space probe which famously deployed the Moon Impact Probe (MIP), discovering unambiguous molecular water ice structures on the lunar surface.",
+                launch: "October 22, 2008", duration: "312 Days", payload: "Moon Mineralogy Mapper ($M^3$)",
+                achievement: "Discovered water molecules on the Moon", launcher: "PSLV-C11",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/055/796/653/small_2x/generated-imthe-moon-s-surface-seen-up-close-with-unique-terrain-textures-in-black-and-white-age-photo.jpg"
+            },
+            {
+                name: "RLV-TD", tagline: "Reusable Launch Vehicle Flight",
+                desc: "A series of ongoing tech-demonstrator missions aimed at creating a scalable, fully autonomous winged reusable space plane to lower launch costs.",
+                launch: "May 23, 2016 (Initial Drop)", duration: "Tech Prototyping Phase", payload: "Autonomous Runway Guidance Avionics",
+                achievement: "Successful supersonic automated autonomous runway landing", launcher: "HS9 Booster Stage",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/005/768/337/small_2x/parker-solar-probe-approaching-to-sun-photo.jpg"
+            },
+            {
+                name: "PSLV-C37", tagline: "The Mega Record Deployment",
+                desc: "Smashed historic aerospace launch metrics by packing, tracking, and precisely injecting a massive constellation of 104 satellites safely using a single rocket vehicle.",
+                launch: "February 15, 2017", duration: "Orbital Insertion Mission", payload: "Cartosat-2D + 103 Co-passenger NanoSats",
+                achievement: "World record for most satellites launched on one vehicle", launcher: "PSLV-XL Variant",
+                img: "https://static.vecteezy.com/system/resources/thumbnails/050/795/772/small_2x/cargo-spaceship-orbiting-earth-in-dark-space-photo.jpg"
+            }
+        ];
+
+        let currentIndex = 0;
+        const grid = document.getElementById('missionGrid');
+        const dots = document.getElementById('dotContainer');
+        const infoSide = document.getElementById('infoSide');
+        const imageFrame = document.getElementById('imageFrame');
+
+        // Render Selector Grid Elements
+        missionsData.forEach((mission, index) => {
+            const card = document.createElement('div');
+            card.className = `mission-card ${index === 0 ? 'active' : ''}`;
+            card.innerHTML = `<img src="${mission.img}" alt="${mission.name}"><span>${mission.name}</span>`;
+            card.onclick = () => switchMission(index);
+            grid.appendChild(card);
+
+            const dot = document.createElement('div');
+            dot.className = `dot ${index === 0 ? 'active' : ''}`;
+            dot.onclick = () => switchMission(index);
+            dots.appendChild(dot);
+        });
+
+        // Advanced Transition Pipeline Switching Animation
+        function switchMission(index) {
+            const activeCard = document.querySelectorAll('.mission-card')[index];
+
+activeCard.scrollIntoView({
+    behavior:'smooth',
+    inline:'center',
+    block:'nearest'
+});
+            if(index === currentIndex && document.getElementById('mDesc').innerText !== "Loading description...") return;
+            currentIndex = index;
+
+            // Trigger structural exit animation states
+            infoSide.classList.add('changing');
+            imageFrame.classList.add('changing');
+
+            setTimeout(() => {
+                const data = missionsData[index];
+                
+                // Load incoming text & image datasets
+                document.getElementById('mName').innerText = data.name;
+                document.getElementById('mTagline').innerText = data.tagline;
+                document.getElementById('mDesc').innerText = data.desc;
+                document.getElementById('statLaunch').innerText = data.launch;
+                document.getElementById('statDuration').innerText = data.duration;
+                document.getElementById('statPayload').innerText = data.payload;
+                document.getElementById('statAchievement').innerText = data.achievement;
+                document.getElementById('statLauncherName').innerText = data.launcher;
+                document.getElementById('mainImg').src = data.img;
+
+                // Sync menu controls classes 
+                document.querySelectorAll('.mission-card').forEach((c, idx) => c.classList.toggle('active', idx === index));
+                document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === index));
+
+                // Clear layout animation states smoothly
+                infoSide.classList.remove('changing');
+                imageFrame.classList.remove('changing');
+            }, 350);
+        }
+
+        // Action buttons listeners
+        document.getElementById('prevBtn').onclick = () => {
+            let idx = currentIndex - 1 < 0 ? missionsData.length - 1 : currentIndex - 1;
+            switchMission(idx);
+        };
+        document.getElementById('nextBtn').onclick = () => {
+            let idx = currentIndex + 1 >= missionsData.length ? 0 : currentIndex + 1;
+            switchMission(idx);
+        };
+
+        // Initialize First Frame
+        switchMission(0);
+        let touchStartX = 0;
+let touchEndX = 0;
+
+const showcase = document.querySelector(".display-box");
+
+showcase.addEventListener("touchstart",(e)=>{
+    touchStartX = e.changedTouches[0].screenX;
+},{passive:true});
+
+showcase.addEventListener("touchend",(e)=>{
+    touchEndX = e.changedTouches[0].screenX;
+
+    handleSwipe();
+},{passive:true});
+
+function handleSwipe(){
+
+    const swipeDistance = touchStartX - touchEndX;
+
+    // Left Swipe
+    if(swipeDistance > 50){
+
+        let idx = currentIndex + 1 >= missionsData.length
+        ? 0
+        : currentIndex + 1;
+
+        switchMission(idx);
+    }
+
+    // Right Swipe
+    if(swipeDistance < -50){
+
+        let idx = currentIndex - 1 < 0
+        ? missionsData.length - 1
+        : currentIndex - 1;
+
+        switchMission(idx);
+    }
+}
+setInterval(()=>{
+    let idx = currentIndex + 1;
+
+    if(idx >= missionsData.length){
+        idx = 0;
+    }
+
+    switchMission(idx);
+},5000);
+let startX = 0;
+let endX = 0;
+
+<!-- const showcase = document.querySelector(".display-box"); -->
+
+// Mobile Touch
+showcase.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+});
+
+showcase.addEventListener("touchend", (e) => {
+    endX = e.changedTouches[0].clientX;
+    handleSwipe();
+});
+
+// Desktop Mouse Drag
+showcase.addEventListener("mousedown", (e) => {
+    startX = e.clientX;
+});
+
+showcase.addEventListener("mouseup", (e) => {
+    endX = e.clientX;
+    handleSwipe();
+});
+
+function handleSwipe() {
+
+    const diff = startX - endX;
+
+    // Next Slide
+    if (diff > 50) {
+
+        let idx = currentIndex + 1;
+
+        if(idx >= missionsData.length){
+            idx = 0;
+        }
+
+        switchMission(idx);
+    }
+
+    // Previous Slide
+    else if (diff < -50) {
+
+        let idx = currentIndex - 1;
+
+        if(idx < 0){
+            idx = missionsData.length - 1;
+        }
+
+        switchMission(idx);
+    }
+}
+showcase.addEventListener("touchmove",(e)=>{
+    const currentX = e.touches[0].clientX;
+    const diff = currentX - startX;
+
+    imageFrame.style.transform =
+    `translateX(${diff/5}px)`;
+});
+
+showcase.addEventListener("touchend",()=>{
+    imageFrame.style.transform = "translateX(0)";
+});
+// Random Twinkling Stars
+function createTwinkleStar() {
+
+    const star = document.createElement("div");
+
+    star.style.position = "fixed";
+    star.style.left = Math.random() * window.innerWidth + "px";
+    star.style.top = Math.random() * window.innerHeight + "px";
+
+    const size = Math.random() * 3 + 1;
+
+    star.style.width = size + "px";
+    star.style.height = size + "px";
+
+    star.style.background = "white";
+    star.style.borderRadius = "50%";
+
+    star.style.boxShadow = "0 0 10px white";
+
+    star.style.pointerEvents = "none";
+    star.style.zIndex = "-1";
+
+    star.style.animation = "twinkle 2s ease-in-out forwards";
+
+    document.body.appendChild(star);
+
+    setTimeout(() => {
+        star.remove();
+    }, 2000);
+}
+
+setInterval(createTwinkleStar, 300);
+    </script>
+</body>
+</html>

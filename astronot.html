@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Explorer - Indian Astronauts (Ultimate Smooth Edition)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #010105;
+            color: #ffffff;
+            min-height: 100vh;
+            padding-bottom: 50px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 3D Space Background Layer Canvas Particles */
+        #space-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            pointer-events: none;
+        }
+
+        .cosmic-nebula {
+            position: fixed;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, rgba(147, 51, 234, 0.08) 50%, transparent 75%);
+            filter: blur(100px);
+            top: -15%;
+            right: -5%;
+            z-index: -9;
+            animation: nebulaFloat 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes nebulaFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-50px, 30px) scale(1.12); }
+        }
+
+        /* Top Bar Header Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 80px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo i { color: #3b82f6; font-size: 22px; filter: drop-shadow(0 0 8px #3b82f6); }
+
+        nav { display: flex; gap: 32px; }
+
+        nav a {
+            color: #a0aec0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        nav a:hover, nav a.active { color: #ffffff; }
+
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #9333ea);
+            border-radius: 2px;
+            box-shadow: 0 0 10px #3b82f6;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            width: 44px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .toggle-circle {
+            width: 16px;
+            height: 16px;
+            background: #ffffff;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        /* Hero Text Welcome Banner */
+        .hero-section {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 35px;
+        }
+
+        .hero-section h1 {
+            font-size: 46px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-section h1 span {
+            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(96, 165, 250, 0.2));
+        }
+
+        .sub-separator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sub-separator .line { width: 40px; height: 1px; background: rgba(255, 255, 255, 0.2); }
+        .sub-separator i { color: #60a5fa; font-size: 12px; transform: rotate(-45deg); }
+        .hero-section p { color: #a0aec0; font-size: 14.5px; }
+
+        /* Icon Grid Layout Row */
+        .avatar-container {
+            max-width: 1400px;
+            margin: 0 auto 40px auto;
+            padding: 0 40px;
+        }
+
+        .avatar-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 26px;
+            flex-wrap: wrap;
+            perspective: 1000px;
+        }
+
+        .avatar-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            text-align: center;
+            width: 120px;
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .img-wrapper {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            padding: 3px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            transform: translateZ(20px);
+        }
+
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 50%;
+            background: #090b16;
+        }
+
+        .avatar-card span {
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            line-height: 1.4;
+            display: block;
+            transition: color 0.3s ease;
+            transform: translateZ(10px);
+        }
+
+        .avatar-card:hover .img-wrapper {
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .avatar-card.active .img-wrapper {
+            border: 2.5px solid #3b82f6;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.6), inset 0 0 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .avatar-card.active span { color: #ffffff; font-weight: 700; }
+
+        /* Main Profile Interactive Display Window Container Frame */
+        .showcase-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .display-box {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(10, 14, 30, 0.8) 0%, rgba(4, 5, 12, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 50px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(30px);
+            min-height: 560px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+            cursor: grab;
+        }
+
+        .display-box:active { cursor: grabbing; }
+
+        .info-side {
+            flex: 1;
+            max-width: 45%;
+            user-select: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .info-side h2 { font-size: 42px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.5px; }
+        .tagline { color: #3b82f6; font-size: 15px; font-weight: 600; margin-bottom: 22px; text-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+
+        .bio-desc {
+            color: #cbd5e1;
+            font-size: 14.5px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            min-height: 100px;
+        }
+
+        .stats-list { display: flex; flex-direction: column; gap: 14px; }
+        .stat-item { display: flex; align-items: center; gap: 16px; }
+        .stat-icon { width: 20px; color: #3b82f6; font-size: 16px; text-align: center; filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.5)); }
+        .stat-details p { font-size: 11px; color: #64748b; margin-bottom: 1px; }
+        .stat-details h4 { font-size: 14px; font-weight: 600; color: #ffffff; }
+
+        /* Right Side Image View Frame */
+        .graphic-side {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            position: relative;
+            perspective: 1200px;
+            user-select: none;
+        }
+
+        .image-frame {
+            width: 530px;
+            height: 370px;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.65);
+            background: #04050a;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .main-profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            pointer-events: none;
+            transition: transform 0.4s ease-out;
+        }
+
+        /* Lower Row Analytical Fact Summary Cards */
+        .fact-footer-grid {
+            max-width: 1280px;
+            margin: 50px auto 0 auto;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .fact-card {
+            background: rgba(10, 14, 30, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .fact-card:hover { border-color: rgba(59, 130, 246, 0.3); transform: translateY(-4px); }
+        .fact-card i { font-size: 26px; color: #3b82f6; filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4)); }
+        .fact-details h3 { font-size: 24px; font-weight: 700; color: #ffffff; line-height: 1.2; }
+        .fact-details p { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+        .flag-element-box {
+            width: 42px;
+            height: 28px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 2px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .flag-stripe { flex: 1; width: 100%; }
+        .saffron { background: #FF9933; }
+        .white-mid { background: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative; }
+        .green-base { background: #128910; }
+        .wheel-center { width: 6px; height: 6px; border: 1px solid #000080; border-radius: 50%; background: transparent; }
+
+        /* Interactive 3D Fade State Classes Trigger Pipelines */
+        .transform-lock {
+            opacity: 0 !important;
+            transform: translateZ(-50px) scale(0.95);
+            filter: blur(6px);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            font-size: 13px;
+            color: #4a5568;
+        }
+        /* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+/* Large Tablet */
+@media (max-width: 1200px){
+
+    header{
+        padding:20px 40px;
+    }
+
+    .display-box{
+        padding:40px;
+    }
+
+    .image-frame{
+        width:450px;
+        height:320px;
+    }
+
+    .hero-section h1{
+        font-size:40px;
+    }
+}
+
+/* Tablet */
+@media (max-width: 992px){
+
+    header{
+        flex-direction:column;
+        gap:20px;
+        padding:20px;
+    }
+
+    nav{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:18px;
+    }
+
+    .showcase-container{
+        padding:0 20px;
+    }
+
+    .display-box{
+        flex-direction:column-reverse;
+        gap:40px;
+        min-height:auto;
+        text-align:center;
+    }
+
+    .info-side{
+        max-width:100%;
+    }
+
+    .graphic-side{
+        width:100%;
+        justify-content:center;
+    }
+
+    .image-frame{
+        width:100%;
+        max-width:500px;
+        height:320px;
+    }
+
+    .stats-list{
+        align-items:flex-start;
+    }
+
+    .fact-footer-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .hero-section h1{
+        font-size:36px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px){
+
+    .hero-section{
+        padding:0 20px;
+    }
+
+    .hero-section h1{
+        font-size:30px;
+    }
+
+    .hero-section p{
+        font-size:13px;
+    }
+
+    .avatar-container{
+        padding:0 15px;
+    }
+
+    .avatar-grid{
+        gap:15px;
+    }
+
+    .avatar-card{
+        width:90px;
+    }
+
+    .img-wrapper{
+        width:70px;
+        height:70px;
+    }
+
+    .avatar-card span{
+        font-size:11px;
+    }
+
+    .display-box{
+        padding:25px;
+        border-radius:18px;
+    }
+
+    .info-side h2{
+        font-size:28px;
+    }
+
+    .tagline{
+        font-size:13px;
+    }
+
+    .bio-desc{
+        font-size:13px;
+    }
+
+    .image-frame{
+        height:260px;
+    }
+
+    .fact-footer-grid{
+        grid-template-columns:1fr;
+        padding:0 20px;
+    }
+
+    footer{
+        padding:0 15px;
+    }
+}
+
+/* Small Mobile */
+@media (max-width: 480px){
+
+    header{
+        padding:15px;
+    }
+
+    .logo{
+        font-size:16px;
+    }
+
+    nav{
+        gap:12px;
+    }
+
+    nav a{
+        font-size:12px;
+    }
+
+    .hero-section h1{
+        font-size:24px;
+    }
+
+    .sub-separator .line{
+        width:25px;
+    }
+
+    .display-box{
+        padding:18px;
+    }
+
+    .info-side h2{
+        font-size:22px;
+    }
+
+    .image-frame{
+        height:220px;
+    }
+
+    .stat-item{
+        gap:10px;
+    }
+
+    .stat-details h4{
+        font-size:12px;
+    }
+
+    .fact-card{
+        padding:18px;
+    }
+
+    .fact-details h3{
+        font-size:20px;
+    }
+}
+    </style>
+</head>
+<body>
+
+    <canvas id="space-backdrop"></canvas>
+    <div class="cosmic-nebula"></div>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-user-astronaut"></i> Space Explorer
+        </div>
+        <nav>
+            <a href="./index.html">Home</a>
+            <a href="./planet.html">Planets</a>
+            <a href="./mission.html">Missions</a>
+            <a href="./astronot.html" class="active">Astronauts</a>
+            <a href="./news.html">News</a>
+            <a href="./gallery.html">Gallery</a>
+            
+        </nav>
+        <div class="theme-toggle">
+            <div class="toggle-circle"></div>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <h1>Indian <span>Astronauts</span></h1>
+        <div class="sub-separator">
+            <div class="line"></div>
+            <i class="fa-solid fa-rocket"></i>
+            <div class="line"></div>
+        </div>
+        <p>Meet the pioneers who represent India in space and make us proud.</p>
+    </section>
+
+    <div class="avatar-container">
+        <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+
+    <div class="showcase-container">
+        <button class="nav-btn nav-btn-left" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn nav-btn-right" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+
+        <div class="display-box" id="swipeZone">
+            <div class="info-side" id="infoSide">
+                <h2 id="astName">-</h2>
+                <p class="tagline" id="astTagline">-</p>
+                <p class="bio-desc" id="astBio">-</p>
+                
+                <div class="stats-list">
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-regular fa-calendar"></i></div>
+                        <div class="stat-details">
+                            <p>Born</p>
+                            <h4 id="statBorn">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-solid fa-shuttle-space"></i></div>
+                        <div class="stat-details">
+                            <p>Mission</p>
+                            <h4 id="statMission">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                        <div class="stat-details">
+                            <p>Launch Date</p>
+                            <h4 id="statLaunch">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-regular fa-clock"></i></div>
+                        <div class="stat-details">
+                            <p>Duration</p>
+                            <h4 id="statDuration">-</h4>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon"><i class="fa-solid fa-award"></i></div>
+                        <div class="stat-details">
+                            <p>Achievement</p>
+                            <h4 id="statAchievement">-</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="graphic-side">
+                <div class="image-frame" id="imageFrame">
+                    <img class="main-profile-img" id="mainImg" src="" alt="Astronaut Real HD Image">
+                </div>
+                <div class="pagination-dots" id="dotContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fact-footer-grid">
+        <div class="fact-card">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <div class="fact-details">
+                <h3>8+</h3>
+                <p>Indian Astronauts Trained</p>
+            </div>
+        </div>
+        <div class="fact-card">
+            <i class="fa-solid fa-earth-asia"></i>
+            <div class="fact-details">
+                <h3>1</h3>
+                <p>Indian in Space (Rakesh Sharma)</p>
+            </div>
+        </div>
+        <div class="fact-card">
+            <i class="fa-solid fa-users-viewfinder"></i>
+            <div class="fact-details">
+                <h3>More Coming</h3>
+                <p>Gaganyaan Mission Will Take Indians</p>
+            </div>
+        </div>
+        <div class="fact-card">
+            <div class="flag-element-box">
+                <div class="flag-stripe saffron"></div>
+                <div class="flag-stripe white-mid"><div class="wheel-center"></div></div>
+                <div class="flag-stripe green-base"></div>
+            </div>
+            <div class="fact-details">
+                <h3>Our Pride</h3>
+                <p>India's Journey Beyond the Earth</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const coreAstronautsRegistry = [
+            {
+                name: "Rakesh Sharma", tagline: "India's First Astronaut in Space",
+                bio: "Wing Commander Rakesh Sharma spent 7 days, 21 hours and 40 minutes aboard the Soviet orbital station Salyut 7. His legendary response to PM Indira Gandhi about how India looks from space—'Saare Jahan Se Achha'—is etched in history.",
+                born: "13 January 1949", mission: "Soyuz T-11 / Salyut 7", launch: "3 April 1984", duration: "7 Days, 21 Hours, 40 Minutes", achievement: "First Indian Citizen in Space & Ashoka Chakra Recipient",
+                photo: "https://i.pinimg.com/474x/f7/e9/66/f7e966f2b3d4248b039926f112236431.jpg" 
+            },
+            {
+                name: "Kalpana Chawla", tagline: "First Indian-Born Woman in Space",
+                bio: "Dr. Kalpana Chawla was a brilliant aerospace engineer and mission specialist. She first flew orbit aboard Space Shuttle Columbia in 1997, conducting critical microgravity research and logging over 31 days in flight track coordinates.",
+                born: "17 March 1962", mission: "STS-87, STS-107 (Columbia)", launch: "19 November 1997", duration: "31 Days, 14 Hours, 54 Minutes", achievement: "Pioneering Indian-American Female Space Specialist",
+                photo: "https://i.pinimg.com/474x/2d/be/55/2dbe55e260fbafe45164e0166d52caf3.jpg"
+            },
+            {
+                name: "Sunita Williams", tagline: "Veteran Space Station Commander",
+                bio: "Captain Sunita Williams has logged an incredible 321 days in orbit across multiple expeditions. She previously held historic world records for the maximum number of spacewalks and total extravehicular hours logged by a female astronaut.",
+                born: "19 September 1965", mission: "Expedition 14/15, 32/33, Crew Flight Test", launch: "9 December 2006", duration: "321 Days, 17 Hours", achievement: "Pioneering Spacewalk Operations & ISS Commander",
+                photo: "https://cdn.britannica.com/02/136002-050-14E6EFA2/Sunita-Williams-2004.jpg?w=300"
+            },
+            {
+                name: "Shubhanshu Shukla", tagline: "Gaganyaan Mission Prime Pilot",
+                bio: "Wing Commander Shubhanshu Shukla is an elite IAF fighter combat specialist selected as primary astronaut designate for India's historic joint ISRO-NASA mission flight path safely arriving at the International Space Station.",
+                born: "10 October 1985", mission: "Gaganyaan Prime Flight (Axiom-4)", launch: "Upcoming Program Track", duration: "Planned Mission Profile", achievement: "Prime Pilot Selected for ISS Mission Operations",
+                photo: "https://cdn.britannica.com/68/262468-050-0B10B29C/Shubhanshu-Shukla-Indian-astronaut-Axiom-Mission-4-ISRO.jpg?w=300&h=1000"
+            },
+            
+            {
+                name: "Anil Menon", tagline: "NASA Flight Surgeon & Mission Candidate",
+                bio: "Lieutenant Colonel Anil Menon is an emergency medicine specialist and military pilot. He served as the first ever dedicated lead flight surgeon for SpaceX crewed launches before being drafted into NASA's premium astronaut corps.",
+                born: "15 October 1976", mission: "NASA Artemis Candidate Pool", launch: "Flight Cohort Active", duration: "Mission Flight Ready", achievement: "First Lead Flight Surgeon for Historic Commercial Crew Launch",
+                photo: "https://live.staticflickr.com/65535/51728156917_6104e26efe_z.jpg"
+            },
+            {
+                name: "Gopi Thotakura", tagline: "India's First Commercial Voyager",
+                bio: "Gopi Thotakura pioneered modern commercial aviation history as the first Indian national to journey suborbital across the Kármán line boundary, traveling safely on Blue Origin's automated New Shepard NS-25 vehicle.",
+                born: "19 November 1993", mission: "Blue Origin NS-25 Suborbital", launch: "19 May 2024", duration: "10 Minutes, 10 Seconds Flight", achievement: "First Indian Commercial Space Tourist & Aviator Specialist",
+                photo: "data:image/jpeg;base64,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"
+            }
+        ];
+
+        let currentIndex = 0;
+        const gridBox = document.getElementById('avatarGrid');
+        const dotsBox = document.getElementById('dotContainer');
+        const infoSidePanel = document.getElementById('infoSide');
+        const imageFramePanel = document.getElementById('imageFrame');
+        const mainImageNode = document.getElementById('mainImg');
+
+        // Populate avatar rows controls dynamically
+        coreAstronautsRegistry.forEach((astronaut, index) => {
+            const card = document.createElement('div');
+            card.className = `avatar-card ${index === 0 ? 'active' : ''}`;
+            card.innerHTML = `<div class="img-wrapper"><img src="${astronaut.photo}" alt="${astronaut.name}"></div><span>${astronaut.name}</span>`;
+            card.onclick = () => switchAstronautData(index);
+            gridBox.appendChild(card);
+
+            const dot = document.createElement('div');
+            dot.className = `dot ${index === 0 ? 'active' : ''}`;
+            dot.onclick = () => switchAstronautData(index);
+            dotsBox.appendChild(dot);
+        });
+
+        function switchAstronautData(index) {
+            if(index === currentIndex && document.getElementById('astName').innerText !== "-") return;
+            currentIndex = index;
+
+            infoSidePanel.className = 'info-side transform-lock';
+            imageFramePanel.className = 'image-frame transform-lock';
+
+            setTimeout(() => {
+                const activeRecord = coreAstronautsRegistry[index];
+                
+                document.getElementById('astName').innerText = activeRecord.name;
+                document.getElementById('astTagline').innerText = activeRecord.tagline;
+                document.getElementById('astBio').innerText = activeRecord.bio;
+                document.getElementById('statBorn').innerText = activeRecord.born;
+                document.getElementById('statMission').innerText = activeRecord.mission;
+                document.getElementById('statLaunch').innerText = activeRecord.launch;
+                document.getElementById('statDuration').innerText = activeRecord.duration;
+                document.getElementById('statAchievement').innerText = activeRecord.achievement;
+                mainImageNode.src = activeRecord.photo;
+
+                document.querySelectorAll('.avatar-card').forEach((c, i) => c.classList.toggle('active', i === index));
+                document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === index));
+
+                infoSidePanel.className = 'info-side';
+                imageFramePanel.className = 'image-frame';
+            }, 250);
+        }
+
+        // Setup chevron triggers arrows
+        document.getElementById('prevBtn').onclick = () => {
+            let targetIdx = currentIndex - 1 < 0 ? coreAstronautsRegistry.length - 1 : currentIndex - 1;
+            switchAstronautData(targetIdx);
+        };
+        document.getElementById('nextBtn').onclick = () => {
+            let targetIdx = currentIndex + 1 >= coreAstronautsRegistry.length ? 0 : currentIndex + 1;
+            switchAstronautData(targetIdx);
+        };
+
+        // Initialize display frame on load
+        switchAstronautData(0);
+
+        // --- Premium Starfield Twinkle Canvas Layer ---
+        const spaceCanvas = document.getElementById('space-backdrop');
+        const drawingContext = spaceCanvas.getContext('2d');
+        let backgroundStars = [];
+
+        function setCanvasSize() {
+            spaceCanvas.width = window.innerWidth;
+            spaceCanvas.height = window.innerHeight;
+        }
+        setCanvasSize();
+        window.addEventListener('resize', setCanvasSize);
+
+        for(let i=0; i<200; i++) {
+            backgroundStars.push({
+                x: Math.random() * spaceCanvas.width,
+                y: Math.random() * spaceCanvas.height,
+                radius: Math.random() * 1.4 + 0.2,
+                opacity: Math.random(),
+                twinkleDelta: Math.random() * 0.015 + 0.005
+            });
+        }
+
+        function executeTwinkleAnimationPipeline() {
+            drawingContext.clearRect(0, 0, spaceCanvas.width, spaceCanvas.height);
+            drawingContext.fillStyle = '#ffffff';
+
+            backgroundStars.forEach(star => {
+                star.opacity += star.twinkleDelta;
+                if(star.opacity > 1 || star.opacity < 0.1) star.twinkleDelta = -star.twinkleDelta;
+
+                drawingContext.globalAlpha = Math.abs(star.opacity);
+                drawingContext.beginPath();
+                drawingContext.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                drawingContext.fill();
+            });
+
+            requestAnimationFrame(executeTwinkleAnimationPipeline);
+        }
+        executeTwinkleAnimationPipeline();
+
+        // --- Fluid Parallax Track Motion Engine & 3D Elastic Tilt ---
+        const avatarCards = document.querySelectorAll('.avatar-card');
+        document.addEventListener('mousemove', (event) => {
+            const vectorShiftX = (window.innerWidth / 2 - event.clientX) / 60;
+            const vectorShiftY = (window.innerHeight / 2 - event.clientY) / 60;
+            mainImageNode.style.transform = `translate3d(${vectorShiftX}px, ${vectorShiftY}px, 20px) scale(1.02)`;
+
+            avatarCards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const cardX = rect.left + rect.width / 2;
+                const cardY = rect.top + rect.height / 2;
+                
+                const angleX = (cardY - event.clientY) / 12;
+                const angleY = (event.clientX - cardX) / 12;
+
+                card.style.transform = `rotateX(${angleX}deg) rotateY(${angleY}deg) scale3d(1.03, 1.03, 1.03)`;
+            });
+        });
+
+        document.addEventListener('mouseleave', () => {
+            avatarCards.forEach(card => {
+                card.style.transform = `rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            });
+        });
+
+        // --- Advanced Touch & Drag Horizontal Slide Swipe Functionality ---
+        const swipeZone = document.getElementById('swipeZone');
+        let startX = 0;
+        let isDragging = false;
+
+        // Touch event devices mapping handles
+        swipeZone.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+        }, { passive: true });
+
+        swipeZone.addEventListener('touchend', (e) => {
+            let endX = e.changedTouches[0].clientX;
+            handleSwipeGesture(startX, endX);
+        }, { passive: true });
+
+        // Mouse drag mapping handles
+        swipeZone.addEventListener('mousedown', (e) => {
+            startX = e.clientX;
+            isDragging = true;
+        });
+
+        swipeZone.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+            let endX = e.clientX;
+            handleSwipeGesture(startX, endX);
+            isDragging = false;
+        });
+
+        swipeZone.addEventListener('mouseleave', () => {
+            isDragging = false;
+        });
+
+        function handleSwipeGesture(start, end) {
+            const threshold = 60; // Minimum sliding offset pixel limit
+            if (start - end > threshold) {
+                // Swiped Left -> Load Next Content
+                document.getElementById('nextBtn').click();
+            } else if (end - start > threshold) {
+                // Swiped Right -> Load Previous Content
+                document.getElementById('prevBtn').click();
+            }
+        }
+    </script>
+</body>
+</html>
